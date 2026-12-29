@@ -29,7 +29,7 @@ const fondo = oscuro === 'neon' ? '#07060f' : '#131209';
     <link rel="canonical" href={canonica} />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content={fondo} />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:site_name" content={SITE.nombre} />
@@ -39,12 +39,12 @@ const fondo = oscuro === 'neon' ? '#07060f' : '#131209';
     <meta property="og:image" content={new URL('/og.png', SITE.url).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline define:vars={{ oscuro, fondo }}>
-      // Antes de pintar: cada visita empieza en oscuro; el tema elegido solo dura mientras la pestaña siga abierta.
+      // Antes de pintar: cada visita empieza en claro; el tema elegido solo dura mientras la pestaña siga abierta.
       (() => {
         const r = document.documentElement;
         r.classList.add('js');
         r.dataset.oscuro = oscuro;
-        let t = oscuro;
+        let t = 'claro';
         try { t = sessionStorage.getItem('tema') || t; } catch {}
         r.dataset.tema = t = t === 'claro' ? 'claro' : oscuro;
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'claro' ? '#ffffff' : fondo);
