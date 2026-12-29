@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+@import '@fontsource-variable/caveat/wght.css';
+
+/* Caveat (manuscrita) en las frases grandes, Geist en todo lo demás. Paleta: el acento es el rufo, el rojo tostado que le da nombre a la marca. */
+@theme static {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mano: 'Caveat Variable', 'Segoe Print', cursive;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --color-base: #131209;
+  --color-panel: #1f1f1f;
+  --color-alto: #272727;
+  --color-tinta: #f4f1ea;
+  --color-suave: #b3afa5;
+  --color-linea: #3a3830;
+  --color-rufo: #ff6a3d;
+  --color-rufo-alto: #ff8660;
+  --color-rufo-texto: #ff7d55;
+  --color-sobre-rufo: #131209;
+  --color-punto: #ff6a3d;
+  --color-realce: #313131;
+  --color-borde: #77736a;
+  --color-guia: #9b978d;
+  --color-error: #ffb0b0;
+  --color-vidrio: rgb(31 31 31 / 0.82);
+  --color-cortina: rgb(19 18 9 / 0.96);
+  --ease-rufo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tema claro. El oscuro son los valores de arriba. */
+[data-tema='claro'] {
+  --color-base: #ffffff;
+  --color-panel: #f3f2f0;
+  --color-alto: #e8e6e2;
+  --color-tinta: #17160f;
+  --color-suave: #55524a;
+  --color-linea: #d6d3cc;
+  --color-rufo-texto: #b3360e;
+  --color-punto: #d8420f;
+  --color-realce: #dedbd5;
+  --color-borde: #827e74;
+  --color-guia: #68645b;
+  --color-error: #a31515;
+  --color-vidrio: rgb(243 242 240 / 0.86);
+  --color-cortina: rgb(255 255 255 / 0.97);
+}
+
+/* Estilo neón: alternativa al oscuro. Se activa con PUBLIC_ESTILO=neon. */
+[data-tema='neon'] {
+  --color-base: #07060f;
+  --color-panel: #100e1d;
+  --color-alto: #1b1830;
+  --color-tinta: #f1efff;
+  --color-suave: #aaa6cc;
+  --color-linea: #2a2547;
+  --color-rufo: #ff2e88;
+  --color-rufo-alto: #ff5ca3;
+  --color-rufo-texto: #ff5ca3;
+  --color-sobre-rufo: #07060f;
+  --color-punto: #19f0ff;
+  --color-realce: #262243;
+  --color-borde: #5d5786;
+  --color-guia: #8c88ad;
+  --color-vidrio: rgb(16 14 29 / 0.78);
+  --color-cortina: rgb(7 6 15 / 0.96);
+}
+
+@layer base {
+  html { color-scheme: dark; -webkit-text-size-adjust: 100%; background: var(--color-base); scroll-padding-top: 96px; }
+  body { margin: 0; background: var(--color-base); color: var(--color-tinta); font-family: var(--font-sans); font-synthesis: none; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  html[data-tema='claro'] { color-scheme: light; }
+  /* Monitores grandes: todo crece un poco para no verse perdido. */
+  @media (min-width: 1920px) { html { font-size: 112.5%; } }
+  @media (min-width: 2560px) { html { font-size: 137.5%; } }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  ::selection { background: var(--color-rufo); color: var(--color-sobre-rufo); }
+  :focus-visible { outline: 2px solid var(--color-rufo-texto); outline-offset: 4px; border-radius: 4px; }
+  em, i { font-style: normal; }
+}
+
+@layer components {
+  /* Estilos de texto con nombre. Cada tamaño cae en un paso de la escala. */
+  .heading-1 { font-family: var(--font-mano); font-size: 3rem; line-height: 1; font-weight: 700; }
+  .heading-2 { font-family: var(--font-mano); font-size: 2.25rem; line-height: 1; font-weight: 700; }
+  .heading-3 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; }
+  .heading-5 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.015em; }
+  .title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+  .title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+  .title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+  .body-3 { font-size: 1rem; line-height: 1.5rem; }
+  .body-6 { font-size: 0.875rem; line-height: 1.25rem; }
+  .lead { font-size: 1.125rem; line-height: 1.75rem; }
+  .button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+  .button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+  .caption-2 { font-size: 0.875rem; line-height: 1.25rem; }
+  @media (min-width: 768px) {
+    .heading-1 { font-size: 3.75rem; }
+    .heading-2 { font-size: 3rem; }
+    .heading-3 { font-size: 1.875rem; line-height: 2.25rem; }
+    .heading-5 { font-size: 1.5rem; line-height: 2rem; }
+  }
+  @media (min-width: 1200px) {
+    .heading-1 { font-size: 4.5rem; }
+    .heading-2 { font-size: 3.75rem; }
+    .heading-3 { font-size: 2.25rem; line-height: 2.5rem; }
+  }
+
+  .ancho { width: 100%; max-width: 77.5rem; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  @media (min-width: 768px) { .ancho { padding-left: max(32px, env(safe-area-inset-left)); padding-right: max(32px, env(safe-area-inset-right)); } }
+  .seccion { padding-block: 64px; }
+  @media (min-width: 768px) { .seccion { padding-block: 96px; } }
+
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 0; cursor: pointer; text-decoration: none; transition: background-color 300ms var(--ease-rufo), color 300ms var(--ease-rufo), transform 300ms var(--ease-rufo); }
+  .boton:active { transform: scale(0.98); }
+  .boton-principal { background: var(--color-rufo); color: var(--color-sobre-rufo); }
+  .boton-principal:hover { background: var(--color-rufo-alto); }
+  .boton-quieto { background: var(--color-alto); color: var(--color-tinta); }
+  .boton-quieto:hover { background: var(--color-realce); }
+  .boton[aria-disabled='true'], .boton:disabled { background: var(--color-alto); color: var(--color-suave); cursor: not-allowed; }
+
+  .enlace { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--color-tinta); text-decoration: underline; text-decoration-color: var(--color-rufo); text-decoration-thickness: 2px; text-underline-offset: 6px; transition: color 300ms var(--ease-rufo); }
+  .enlace:hover { color: var(--color-rufo-texto); }
+  .enlace svg, .fila svg { transition: transform 500ms var(--ease-rufo); }
+  .enlace:hover svg { transform: translateX(4px); }
+
+  .captura { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .marco { display: block; padding: 8px; border-radius: 16px; background: var(--color-panel); overflow: hidden; }
+  .marco .captura { border-radius: 8px; transition: transform 700ms var(--ease-rufo); }
+  a.marco:hover .captura { transform: scale(1.015); }
+
+  .campo { width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--color-borde); background: var(--color-base); color: var(--color-tinta); font: inherit; caret-color: var(--color-rufo); }
+  .campo::placeholder { color: var(--color-guia); }
+  .campo[aria-invalid='true'] { border-color: var(--color-error); }
+
+  .prosa > * + * { margin-top: 16px; }
+  .prosa h2 { margin-top: 40px; font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
+}
+
+/* Aparición única de las capturas. Solo se activa con JavaScript disponible. */
+.js .aparece { opacity: 0; transform: translateY(32px); }
+.js .aparece.visto { opacity: 1; transform: none; transition: opacity 700ms var(--ease-rufo), transform 700ms var(--ease-rufo); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .js .aparece { transform: none; opacity: 1; }
+}
+
+/* Detalles del estilo neón: brillo en titulares, botones y capturas, y una grilla de fondo. */
+[data-tema='neon'] body {
+  background-image: linear-gradient(rgb(25 240 255 / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(25 240 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+[data-tema='neon'] .heading-1, [data-tema='neon'] .heading-2 { text-shadow: 0 0 2px rgb(25 240 255 / 0.8), 0 0 20px rgb(25 240 255 / 0.45); }
+[data-tema='neon'] .trazo.fondo > span { text-shadow: none; }
+[data-tema='neon'] .trazo svg { filter: drop-shadow(0 0 10px rgb(255 46 136 / 0.7)); }
+[data-tema='neon'] .boton-principal { box-shadow: 0 0 0 1px rgb(255 46 136 / 0.6), 0 0 24px rgb(255 46 136 / 0.45); }
+[data-tema='neon'] .boton-principal:hover { box-shadow: 0 0 0 1px #ff5ca3, 0 0 36px rgb(255 46 136 / 0.7); }
+[data-tema='neon'] .marco { box-shadow: 0 0 0 1px rgb(25 240 255 / 0.25), 0 0 32px rgb(25 240 255 / 0.1); }
+[data-tema='neon'] .enlace { text-decoration-color: #19f0ff; }
+[data-tema='neon'] .cabecera nav { box-shadow: 0 0 0 1px rgb(25 240 255 / 0.18); }

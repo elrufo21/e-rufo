@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Galeria from '../../components/Galeria.astro';
+import Cierre from '../../components/Cierre.astro';
+---
+<Base titulo="Proyectos | E-Rufo" descripcion="Proyectos de Rubén Vásquez en E-Rufo: tiendas en línea, sitios web, plataformas de cursos y sistemas de gestión con punto de venta y facturación electrónica.">
+  <section class="ancho pt-12 pb-24">
+    <h1 class="heading-1 max-w-[680px]">Proyectos que ya están trabajando</h1>
+    <p class="lead text-suave mt-6 mb-16 max-w-[680px]">Tiendas y webs que puedes visitar, y sistemas privados que usan empresas todos los días. Entra a cada uno para ver qué hace.</p>
+    <Galeria />
+  </section>
+  <Cierre />
+</Base>

@@ -1,0 +1,43 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('cursos')).map((c) => ({ params: { id: c.id }, props: { c } }));
+}
+const { c } = Astro.props;
+const { Content } = await render(c);
+const d = c.data;
+const abierto = d.estado === 'abierto';
+---
+<Base titulo={`${d.titulo} | Cursos de E-Rufo`} descripcion={d.resumen}>
+  <div class="ancho curso">
+    <div>
+      <a href="/cursos" class="enlace button-sm"><Icon nombre="arrow-left" talla={16} /> Todos los cursos</a>
+      <h1 class="heading-1 mt-6">{d.titulo}</h1>
+      <p class="lead text-suave mt-6">{d.resumen}</p>
+      <h2 class="heading-3 mt-16 mb-6">Lo que vas a crear</h2>
+      <ul>{d.crearas.map((x) => <li class="lead"><Icon nombre="check" class="text-rufo-texto" />{x}</li>)}</ul>
+      <div class="prosa lead text-suave mt-10"><Content /></div>
+      <h2 class="heading-5 mt-12">Para quién es</h2>
+      <p class="lead text-suave mt-2">{d.para}</p>
+    </div>
+    <aside aria-label="Inscripción">
+      <Icon nombre={d.icono} talla={64} class="text-rufo-texto" />
+      <p class="heading-5">{abierto ? 'Inscripciones abiertas' : 'En preparación'}</p>
+      <p class="body-3 text-suave">{d.precio ?? 'Precio por confirmar'}</p>
+      <a href={`/contacto#${c.id}`} class="boton boton-principal button-md">{abierto ? 'Inscribirme por WhatsApp' : 'Avísame cuando abra'}</a>
+      <p class="caption-2 text-suave">{abierto ? 'Coordinamos el pago y el acceso por WhatsApp.' : 'Sin pago ni compromiso. Te escribo con la fecha y el precio.'}</p>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .curso { display: grid; gap: 48px; padding-block: 32px 96px; }
+  ul { display: grid; gap: 16px; }
+  li { display: flex; gap: 12px; }
+  li :global(svg) { margin-top: 4px; }
+  aside { display: grid; gap: 12px; align-self: start; padding: 24px; border-radius: 16px; background: var(--color-panel); }
+  @media (min-width: 1024px) { .curso { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 96px; } aside { position: sticky; top: 96px; margin-top: 64px; padding: 32px; } }
+</style>

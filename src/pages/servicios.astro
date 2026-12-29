@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Cierre from '../components/Cierre.astro';
+import Icon from '../components/Icon.astro';
+import { SERVICIOS } from '../site';
+---
+<Base titulo="Servicios de programación | E-Rufo" descripcion="Páginas web y catálogos, plataformas de cursos y sistemas de gestión con ventas, caja e inventario.">
+  <section class="ancho pt-12 pb-24">
+    <h1 class="heading-1 max-w-[680px]">Dime qué te quita tiempo y lo construimos</h1>
+    <p class="lead text-suave mt-6 mb-16 max-w-[680px]">Tres tipos de trabajo que ya tengo en línea. Si lo tuyo es distinto, escríbeme igual y lo revisamos.</p>
+    <div class="grid gap-16">
+      {SERVICIOS.map((s) => (
+        <section id={s.id} class="servicio">
+          <div>
+            <Icon nombre={s.icono} talla={48} class="text-rufo-texto" />
+            <h2 class="heading-3 mt-4">{s.titulo}</h2>
+            <p class="lead text-suave mt-2">{s.resumen}</p>
+            <h3 class="title-1 mt-6">Para quién es</h3>
+            <p class="body-3 text-suave mt-1">{s.para}</p>
+            <h3 class="title-1 mt-4">Qué influye en el precio</h3>
+            <p class="body-3 text-suave mt-1">{s.precio}</p>
+            <a href={s.prueba.href} class="enlace button-md mt-4">{s.prueba.texto} <Icon nombre="arrow-right" /></a>
+          </div>
+          <ul aria-label={`Qué puede incluir: ${s.titulo}`}>{s.incluye.map((x) => <li class="lead"><Icon nombre="check" class="text-rufo-texto" />{x}</li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </section>
+  <Cierre />
+</Base>
+
+<style>
+  .servicio { display: grid; gap: 24px; }
+  ul { display: grid; gap: 16px; align-content: center; padding: 24px; border-radius: 16px; background: var(--color-panel); }
+  li { display: flex; gap: 12px; }
+  li :global(svg) { margin-top: 4px; }
+  @media (min-width: 1024px) { .servicio { grid-template-columns: 1fr 1fr; gap: 64px; } ul { padding: 40px; } }
+</style>

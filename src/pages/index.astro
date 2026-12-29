@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import Formas from '../components/Formas.astro';
+import Proyectos from '../components/Proyectos.astro';
+import ListaCursos from '../components/ListaCursos.astro';
+import Proceso from '../components/Proceso.astro';
+import Cierre from '../components/Cierre.astro';
+import Trazo from '../components/Trazo.astro';
+import Foto from '../components/Foto.astro';
+import Icon from '../components/Icon.astro';
+import { FAQ, SERVICIOS, SITE } from '../site';
+import { TRAYECTORIA } from '../sobre';
+import { getCollection } from 'astro:content';
+const todos = await getCollection('proyectos');
+const nombres = Object.fromEntries(todos.map((p) => [p.id, p.data.titulo]));
+const experiencia = TRAYECTORIA.filter((h) => !h.pendiente && h.lugar && !h.titulo.startsWith('Ingeniería'));
+
+const lema = 'De tu primer mensaje a una dirección web que tus clientes abren desde el celular.';
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: SITE.nombre, url: SITE.url, inLanguage: 'es' },
+    { '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.p, acceptedAnswer: { '@type': 'Answer', text: f.r } })) },
+  ],
+};
+---
+<Base titulo="E-Rufo | Páginas web, sistemas y cursos con IA" schema={schema}>
+  <section class="ancho hero">
+    <div class="copia">
+      <h1 class="heading-1">Páginas web y sistemas que tu negocio usa <Trazo>todos los días</Trazo></h1>
+      <p class="lead text-suave">Soy Rubén Vásquez, programador fullstack. Construyo sistemas de gestión y punto de venta, plataformas de cursos y webs. También enseño a crear con IA.</p>
+      <a href="/contacto" class="boton boton-principal button-md">Cuéntame tu proyecto <Icon nombre="arrow-right" /></a>
+      <p class="caption-2 text-suave prueba">Ya en línea:{' '}<a href="/proyectos/formasalud">Formasalud</a>, <a href="/proyectos/jade18k">Jade18k</a> y <a href="/proyectos/yumigumi">Yumi Gumi</a>
+      </p>
+    </div>
+    <Formas />
+  </section>
+
+  <section class="ancho seccion" aria-labelledby="t-proyectos">
+    <h2 id="t-proyectos" class="heading-2 mb-12">Proyectos que ya funcionan</h2>
+    <Proyectos />
+    <a href="/proyectos" class="boton boton-quieto button-md mt-16">Ver los {todos.length} proyectos, también los sistemas privados <Icon nombre="arrow-right" /></a>
+  </section>
+
+  <section class="ancho seccion" aria-labelledby="t-exp">
+    <div class="cab-exp">
+      <h2 id="t-exp" class="heading-2">Mi experiencia</h2>
+      <a href="/sobre-mi" class="enlace button-md">Ver mi trayectoria completa <Icon nombre="arrow-right" /></a>
+    </div>
+    <ol class="experiencia">
+      {experiencia.map((h) => (
+        <li>
+          <p class="title-4 text-suave">{h.cuando}</p>
+          <div>
+            <h3 class="title-1">{h.titulo}</h3>
+            <p class="body-3 text-suave">{h.lugar}</p>
+          </div>
+          {h.proyectos
+            ? <p class="body-6 hechos">{h.proyectos.map((id, i) => <>{i > 0 && ' · '}<a href={`/proyectos/${id}`}>{nombres[id]}</a></>)}</p>
+            : <p class="body-6 text-suave">{h.logros?.[0] ?? h.texto.split('.')[0]}</p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="servicios seccion" aria-labelledby="t-servicios">
+    <div class="ancho">
+      <div class="cab">
+        <h2 id="t-servicios" class="heading-2">Lo que puedo construir para ti</h2>
+        <a href="/servicios" class="enlace button-md">Ver qué incluye cada servicio <Icon nombre="arrow-right" /></a>
+      </div>
+      <dl>
+        {SERVICIOS.map((s) => (
+          <div>
+            <dt class="heading-5"><Icon nombre={s.icono} talla={32} class="text-rufo-texto" />{s.titulo}</dt>
+            <dd class="lead text-suave">{s.resumen}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="ancho seccion yo" aria-labelledby="t-yo">
+    <Foto />
+    <div>
+      <h2 id="t-yo" class="heading-2">Quién está detrás</h2>
+      <p class="lead text-suave mt-6">Soy Rubén Vásquez, programador fullstack desde 2022. He construido ERPs, sistemas de punto de venta con facturación electrónica y plataformas como Formasalud e Iguazú. Hoy lidero el área de desarrollo en SGO-Peru.</p>
+      <p class="lead text-suave mt-4">Desde 2023 también enseño programación a alumnos de toda Latinoamérica. Cuando me escribes, hablas con la persona que va a construir tu proyecto.</p>
+      <a href="/sobre-mi" class="enlace button-md mt-6">Conoce mi trayectoria <Icon nombre="arrow-right" /></a>
+    </div>
+  </section>
+
+  <section class="ancho lema" aria-label="Lema">
+    <p class="heading-1" data-lema>{lema.split(' ').map((p) => <><span>{p}</span>{' '}</>)}</p>
+  </section>
+
+  <section class="ancho seccion" aria-labelledby="t-cursos">
+    <h2 id="t-cursos" class="heading-2">Aprende a <Trazo tipo="linea">crear con IA</Trazo></h2>
+    <p class="lead text-suave mt-4 mb-10 max-w-xl">Cursos prácticos en los que terminas con algo hecho por ti. Elige el tuyo y te aviso cuando abra.</p>
+    <ListaCursos />
+  </section>
+
+  <Proceso />
+
+  <section class="ancho seccion faq" aria-labelledby="t-faq">
+    <h2 id="t-faq" class="heading-2">Preguntas frecuentes</h2>
+    <div>
+      {FAQ.map((f) => (
+        <details>
+          <summary class="title-1">{f.p}<Icon nombre="plus" /></summary>
+          <p class="body-3 text-suave">{f.r}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <Cierre />
+</Base>
+
+<style>
+  .hero { display: grid; gap: 32px; padding-block: 24px 48px; align-items: center; }
+  .copia { display: grid; gap: 24px; justify-items: start; max-width: 680px; }
+  .prueba a { color: var(--color-tinta); display: inline-block; padding-block: 12px; text-decoration: underline; text-decoration-color: var(--color-rufo); text-underline-offset: 4px; }
+  @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; min-height: min(47.5rem, calc(100svh - 96px)); } }
+
+  .cab-exp { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 40px; }
+  .experiencia li { display: grid; gap: 4px 32px; padding-block: 20px; border-top: 1px solid var(--color-linea); }
+  .experiencia li:last-child { border-bottom: 1px solid var(--color-linea); }
+  .hechos a { display: inline-block; padding-block: 12px; color: var(--color-tinta); text-decoration: underline; text-decoration-color: var(--color-rufo-texto); text-underline-offset: 4px; }
+  @media (min-width: 900px) { .experiencia li { grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; } }
+
+  .servicios { background: var(--color-panel); }
+  .servicios .ancho { display: grid; gap: 40px; }
+  .cab { display: grid; gap: 16px; align-content: start; justify-items: start; }
+  dl { display: grid; gap: 40px; }
+  dl > div { display: grid; gap: 8px; }
+  dt { display: flex; align-items: center; gap: 12px; }
+  @media (min-width: 1024px) { .servicios .ancho { grid-template-columns: 1fr 1.2fr; gap: 80px; } .cab { position: sticky; top: 96px; } }
+
+  .yo { display: grid; gap: 40px; align-items: center; }
+  .yo > div:last-child { max-width: 600px; }
+  @media (min-width: 1024px) { .yo:has(.foto) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 80px; } }
+
+  .lema { padding-block: 96px; }
+  .lema p { max-width: 960px; }
+  @media (min-width: 768px) { .lema p { line-height: 1.1; } }
+  .lema span { transition: opacity 500ms var(--ease-rufo); }
+  :global(.js) .lema span:not(.leida) { opacity: 0.3; }
+
+  .faq { display: grid; gap: 32px; }
+  details { border-radius: 12px; background: var(--color-panel); }
+  details + details { margin-top: 8px; }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 24px; cursor: pointer; list-style: none; border-radius: 12px; transition: background-color 300ms var(--ease-rufo); }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: var(--color-alto); }
+  summary :global(svg) { transition: transform 500ms var(--ease-rufo); }
+  details[open] summary :global(svg) { transform: rotate(45deg); }
+  details p { padding: 0 24px 24px; max-width: 640px; }
+  @media (min-width: 1024px) { .faq { grid-template-columns: 1fr 1.6fr; gap: 64px; } }
+</style>
+
+<script>
+  const palabras = document.querySelectorAll('[data-lema] span');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) palabras.forEach((p) => p.classList.add('leida'));
+  else {
+    // Cada palabra cruza su propia línea, un poco más arriba que la anterior.
+    palabras.forEach((p, i) => {
+      const o = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting || e.boundingClientRect.top < 0) { p.classList.add('leida'); o.disconnect(); }
+      }, { rootMargin: `0px 0px -${15 + (i / palabras.length) * 25}% 0px` });
+      o.observe(p);
+    });
+  }
+</script>

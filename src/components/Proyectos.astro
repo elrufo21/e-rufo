@@ -1,0 +1,39 @@
+---
+// Proyectos destacados del inicio, con su captura.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import Ficha from './Ficha.astro';
+const proyectos = (await getCollection('proyectos', (p) => p.data.destacado)).sort((a, b) => a.data.orden - b.data.orden);
+interface Props { nivel?: 'h2' | 'h3' }
+const { nivel: H = 'h3' } = Astro.props;
+---
+<div class="proyectos">
+  {proyectos.map((p) => (
+    <article>
+      <a href={`/proyectos/${p.id}`} class="marco aparece" tabindex="-1" aria-hidden="true">
+        {p.data.portada
+          ? <Image src={p.data.portada} alt="" class="captura" widths={[480, 800, 1200, 1374]} sizes="(min-width: 1024px) 760px, 100vw" />
+          : <Ficha icono={p.data.icono} titulo={p.data.titulo} funciones={p.data.funciones} />}
+      </a>
+      <div class="info">
+        <p class="title-3 text-suave">{p.data.tipo}</p>
+        <H class="heading-3">{p.data.titulo}</H>
+        <p class="body-3 text-suave">{p.data.resumen}</p>
+        <a href={`/proyectos/${p.id}`} class="enlace button-md">Ver qué hace {p.data.titulo} <Icon nombre="arrow-right" /></a>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .proyectos { display: grid; gap: 64px; }
+  article { display: grid; gap: 24px; }
+  .info { display: grid; gap: 12px; align-content: center; justify-items: start; }
+  @media (min-width: 1024px) {
+    .proyectos { gap: 80px; }
+    article { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 64px; }
+    article:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
+    article:nth-child(even) .marco { order: 2; }
+  }
+</style>

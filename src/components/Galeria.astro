@@ -1,0 +1,79 @@
+---
+// Todos los proyectos en cuadrícula, con filtro por tipo.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Ficha from './Ficha.astro';
+const proyectos = (await getCollection('proyectos')).sort((a, b) => a.data.orden - b.data.orden);
+const ESTADO = { 'en-linea': 'En línea', privado: 'Sistema privado', 'por-publicar': 'Por publicar' } as const;
+const filtros = [
+  { id: 'todos', texto: 'Todos', n: proyectos.length },
+  { id: 'web', texto: 'Webs y tiendas', n: proyectos.filter((p) => p.data.categoria === 'web').length },
+  { id: 'sistema', texto: 'Sistemas de gestión', n: proyectos.filter((p) => p.data.categoria === 'sistema').length },
+];
+---
+<div data-galeria>
+  <div class="filtros title-4" role="group" aria-label="Filtrar proyectos">
+    {filtros.map((f, i) => <button type="button" data-filtro={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.texto} <span>{f.n}</span></button>)}
+  </div>
+  <p class="sr-only" role="status" data-aviso></p>
+  <ul class="rejilla">
+    {proyectos.map((p) => (
+      <li data-cat={p.data.categoria}>
+        <a href={`/proyectos/${p.id}`} class="tarjeta">
+          <span class="visual">
+            {p.data.portada
+              ? <Image src={p.data.portada} alt="" class="captura" widths={[480, 800]} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" />
+              : <Ficha icono={p.data.icono} titulo={p.data.titulo} funciones={p.data.funciones} />}
+          </span>
+          <span class="texto">
+            <span class="etiquetas caption-2">
+              <span class:list={['estado', p.data.estado]}>{ESTADO[p.data.estado]}</span>
+              {p.data.donde && <span class="text-suave">{p.data.donde.replace('Desarrollado en ', 'En ')}</span>}
+            </span>
+            <h2 class="heading-5">{p.data.titulo}</h2>
+            <span class="title-4 text-suave">{p.data.tipo}</span>
+            <span class="body-6 text-suave">{p.data.resumen}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .filtros button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 9999px; background: var(--color-panel); color: var(--color-suave); font: inherit; cursor: pointer; transition: background-color 300ms var(--ease-rufo), color 300ms var(--ease-rufo); }
+  .filtros button:hover { color: var(--color-tinta); }
+  .filtros button[aria-pressed='true'] { background: var(--color-tinta); color: var(--color-base); }
+  .filtros span { opacity: 0.7; }
+  .rejilla { display: grid; gap: 24px; }
+  .rejilla li[hidden] { display: none; }
+  .tarjeta { display: grid; gap: 16px; height: 100%; padding: 8px 8px 24px; border-radius: 16px; background: var(--color-panel); transition: background-color 300ms var(--ease-rufo); }
+  .tarjeta:hover { background: var(--color-alto); }
+  .visual { display: block; border-radius: 8px; overflow: hidden; }
+  .visual :global(.captura) { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 8px; transition: transform 700ms var(--ease-rufo); }
+  .tarjeta:hover .visual :global(.captura) { transform: scale(1.02); }
+  .texto { display: grid; gap: 6px; padding-inline: 12px; align-content: start; }
+  .etiquetas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 4px; }
+  .estado { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .estado::before { content: ''; width: 8px; height: 8px; border-radius: 9999px; background: var(--color-suave); }
+  .estado.en-linea::before { background: #34c77b; }
+  .estado.privado::before { background: var(--color-rufo); }
+  @media (min-width: 640px) { .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((g) => {
+    const botones = g.querySelectorAll<HTMLButtonElement>('[data-filtro]');
+    const items = g.querySelectorAll<HTMLElement>('li[data-cat]');
+    const aviso = g.querySelector<HTMLElement>('[data-aviso]')!;
+    botones.forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.filtro;
+      botones.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      let n = 0;
+      items.forEach((li) => { const ver = f === 'todos' || li.dataset.cat === f; li.hidden = !ver; if (ver) n++; });
+      aviso.textContent = `${n} proyectos`;
+    }));
+  });
+</script>

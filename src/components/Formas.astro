@@ -1,0 +1,100 @@
+---
+// Una misma nube de puntos se reordena en lo que E-Rufo construye y enseña.
+import Icon from './Icon.astro';
+const formas = [
+  { id: 'web', texto: 'Una web', pedido: 'una web con catálogo y botón de WhatsApp' },
+  { id: 'video', texto: 'Un video', pedido: 'un video corto con voz y subtítulos' },
+  { id: 'juego', texto: 'Un juego', pedido: 'un juego de saltos con una meta al final' },
+  { id: 'tres', texto: 'Un 3D', pedido: 'un aro en 3D que gire despacio' },
+];
+---
+<div class="formas" data-formas>
+  <canvas role="img" aria-label="Nube de puntos que toma la forma de una web, un video, un juego o un objeto 3D"></canvas>
+  <p class="nota">Toca y cambia de forma <svg viewBox="0 0 48 40" width="40" height="32" aria-hidden="true"><path d="M3 6c18-4 33 6 36 26M28 25l11 8 6-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></p>
+  <p class="pedido caption-2"><span>Crea</span>{' '}<span data-pedido>{formas[0].pedido}</span></p>
+  <div class="controles title-4">
+    <div role="group" aria-label="Elige qué crear">
+      {formas.map((f, i) => <button type="button" data-forma={i} data-texto={f.pedido} aria-pressed={i === 0 ? 'true' : 'false'}>{f.texto}</button>)}
+    </div>
+    <button type="button" class="pausa" data-pausa aria-label="Pausar animación"><Icon nombre="pause" talla={16} class="i-pausa" /><Icon nombre="play" talla={16} class="i-sigue" /></button>
+  </div>
+</div>
+
+<style>
+  .formas { position: relative; display: grid; gap: 12px; }
+  canvas { display: block; width: 100%; aspect-ratio: 1 / 0.86; max-height: 60svh; touch-action: pan-y; }
+  .nota { display: flex; justify-content: flex-end; gap: 8px; padding-right: 24px; font-family: var(--font-mano); font-size: 1.5rem; line-height: 1.75rem; font-weight: 600; color: var(--color-rufo-texto); }
+  .nota svg { margin-top: 12px; }
+  .pedido { font-family: var(--font-mono); padding: 12px 16px; border-radius: 12px; background: var(--color-panel); color: var(--color-tinta); min-height: 64px; align-content: center; }
+  .pedido span:first-child { color: var(--color-rufo-texto); }
+  .controles { display: flex; justify-content: space-between; gap: 8px; }
+  .controles > div { display: flex; gap: 4px; flex-wrap: wrap; }
+  button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--color-suave); cursor: pointer; transition: color 300ms var(--ease-rufo), background-color 300ms var(--ease-rufo); }
+  button:hover { color: var(--color-tinta); }
+  button:active { transform: scale(0.98); }
+  button[aria-pressed='true'] { background: var(--color-alto); color: var(--color-tinta); }
+  .pausa { width: 44px; display: grid; place-items: center; }
+  .pausa :global(.i-sigue), .pausa.parado :global(.i-pausa) { display: none; }
+  .pausa.parado :global(.i-sigue) { display: block; }
+  @media (max-width: 899px) { canvas { aspect-ratio: 1 / 0.7; max-height: max(220px, 48svh); } }
+  @media (max-width: 420px) { button { padding-inline: 8px; } .controles > div { gap: 0; } }
+</style>
+
+<script>
+  import { N, ajustar, juego, pintar, tres, video, web } from '../lib/nube';
+
+  document.querySelectorAll<HTMLElement>('[data-formas]').forEach((raiz) => {
+    const lienzo = raiz.querySelector('canvas')!, c = lienzo.getContext('2d')!;
+    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-forma]')];
+    const pedido = raiz.querySelector<HTMLElement>('[data-pedido]')!;
+    const pausa = raiz.querySelector<HTMLButtonElement>('[data-pausa]')!;
+    const destinos = [web, video, juego, tres].map((f) => ajustar(f()));
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+    const inicio = new Float32Array(N * 4), ahora = destinos[0].slice();
+    const azar = Float32Array.from({ length: N }, () => Math.random());
+    let activa = 0, t0 = -1e9, ultimo = 0, reloj = 0, espera = 0, auto = !quieto.matches, parado = quieto.matches;
+    let visible = true, cuadro = 0, w = 0, h = 0, mx = 0, my = 0, rx = 0, ry = 0;
+
+    const dibujar = () => {
+      const p = (reloj - t0) / 1000, fin = destinos[activa];
+      if (p < 2) for (let i = 0; i < N; i++) {
+        const k = Math.min(1, Math.max(0, p - azar[i] * 0.45)), e = 1 - Math.pow(1 - k, 4), giro = Math.sin(k * Math.PI) * 0.35;
+        for (let d = 0; d < 3; d++) ahora[i * 4 + d] = inicio[i * 4 + d] + (fin[i * 4 + d] - inicio[i * 4 + d]) * e;
+        ahora[i * 4 + 2] += giro * (azar[i] - 0.5) * 2;
+        ahora[i * 4 + 3] = e > 0.5 ? fin[i * 4 + 3] : inicio[i * 4 + 3];
+      }
+      rx += (mx - rx) * 0.06; ry += (my - ry) * 0.06;
+      const base = activa === 3 ? 0.75 : 0.32;
+      const ay = Math.sin(reloj / 2600) * base * 0.6 - base * 0.55 + rx * 0.35, ax = (activa === 3 ? 0.55 : 0.12) + Math.cos(reloj / 3400) * 0.08 + ry * 0.2;
+      pintar(c, ahora, w, h, ay, ax);
+    };
+    const paso = (t: number) => {
+      const dt = Math.min(50, t - ultimo); ultimo = t; reloj += dt; espera += dt;
+      if (auto && espera > 5200) elegir((activa + 1) % 4);
+      dibujar();
+      cuadro = visible && !parado ? requestAnimationFrame(paso) : 0;
+    };
+    const arrancar = () => { if (!cuadro && visible && !parado) { ultimo = performance.now(); cuadro = requestAnimationFrame(paso); } };
+    const elegir = (i: number) => {
+      activa = i; espera = 0; inicio.set(ahora); t0 = reloj;
+      botones.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      pedido.textContent = botones[i].dataset.texto!;
+      if (parado) { ahora.set(destinos[i]); t0 = -1e9; dibujar(); }
+    };
+    const marcar = () => { pausa.classList.toggle('parado', parado); pausa.setAttribute('aria-label', parado ? 'Reanudar animación' : 'Pausar animación'); };
+
+    botones.forEach((b, i) => b.addEventListener('click', () => { auto = false; elegir(i); }));
+    pausa.addEventListener('click', () => { parado = !parado; auto = !parado; espera = 0; marcar(); arrancar(); });
+    raiz.addEventListener('pointermove', (e) => { const r = raiz.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width) * 2 - 1; my = ((e.clientY - r.top) / r.height) * 2 - 1; });
+    raiz.addEventListener('pointerleave', () => { mx = my = 0; });
+    const tamano = new ResizeObserver(() => {
+      const d = Math.min(2, devicePixelRatio || 1);
+      w = lienzo.clientWidth; h = lienzo.clientHeight; lienzo.width = w * d; lienzo.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); dibujar();
+    });
+    tamano.observe(lienzo);
+    const enPantalla = new IntersectionObserver(([e]) => { visible = e.isIntersecting; arrancar(); });
+    enPantalla.observe(lienzo);
+    document.addEventListener('tema', dibujar);
+    marcar(); arrancar();
+  });
+</script>

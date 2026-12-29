@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import ListaCursos from '../../components/ListaCursos.astro';
+import Trazo from '../../components/Trazo.astro';
+import Icon from '../../components/Icon.astro';
+---
+<Base titulo="Cursos para crear con IA | E-Rufo" descripcion="Cursos prácticos de E-Rufo para crear videos, páginas web, videojuegos y escenas de Blender con ayuda de la IA.">
+  <section class="ancho pt-12 pb-24">
+    <h1 class="heading-1 max-w-[680px]">Termina el curso con algo <Trazo tipo="linea">hecho por ti</Trazo></h1>
+    <p class="lead text-suave mt-6 mb-12 max-w-[680px]">Un video, una página, un juego o una escena 3D. No necesitas experiencia: la IA te ayuda y yo te enseño a dirigirla.</p>
+    <ListaCursos nivel="h2" />
+    <div class="mt-16 max-w-[680px]">
+      <h2 class="heading-5">Quién enseña</h2>
+      <p class="body-3 text-suave mt-2">Rubén Vásquez, creador de E-Rufo. Enseño programación desde 2023: videojuegos para alumnos de toda Latinoamérica en Crack the Code, robótica y programación en el Colegio Antioquia, y planes de estudio de Python y Django. Además, programo sistemas reales todos los días.</p>
+      <a href="/sobre-mi" class="enlace button-md mt-2">Conoce mi trayectoria <Icon nombre="arrow-right" /></a>
+    </div>
+    <div class="mt-12 max-w-[680px]">
+      <h2 class="heading-5">¿Te interesa otro tema de IA?</h2>
+      <p class="body-3 text-suave mt-2">Estoy preparando más cursos. Dime qué te gustaría aprender y lo tomo en cuenta.</p>
+      <a href="/contacto#otro-curso" class="enlace button-md mt-2">Proponer un tema <Icon nombre="arrow-right" /></a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { SERVICIOS, SITE } from '../site';
+const cursos = (await getCollection('cursos')).sort((a, b) => a.data.orden - b.data.orden);
+---
+<Base titulo="Contacto | E-Rufo" descripcion="Cuéntale a E-Rufo qué página, plataforma o sistema necesitas, o pide aviso de un curso.">
+  <section class="ancho contacto">
+    <div>
+      <h1 class="heading-1">Cuéntame tu idea</h1>
+      <p class="lead text-suave mt-6">Completa estos tres datos y armo el mensaje por ti. Lo revisas y lo envías por WhatsApp.</p>
+      {SITE.correo && <p class="body-3 mt-6">También por correo: <a class="enlace" href={`mailto:${SITE.correo}`}>{SITE.correo}</a></p>}
+    </div>
+    <form id="form-contacto" novalidate data-whatsapp={SITE.whatsapp}>
+      <div>
+        <label for="c-nombre" class="title-3">Tu nombre</label>
+        <input id="c-nombre" name="nombre" class="campo" autocomplete="name" required aria-describedby="e-nombre" />
+        <p id="e-nombre" class="error caption-2" hidden>Escribe tu nombre.</p>
+      </div>
+      <div>
+        <label for="c-tema" class="title-3">Qué te interesa</label>
+        <select id="c-tema" name="tema" class="campo">
+          <optgroup label="Servicios">
+            {SERVICIOS.map((s) => <option value={s.id}>{s.titulo}</option>)}
+            <option value="otro">Otro proyecto</option>
+          </optgroup>
+          <optgroup label="Cursos">
+            {cursos.map((c) => <option value={c.id}>{`Curso: ${c.data.titulo}`}</option>)}
+            <option value="otro-curso">Proponer otro curso</option>
+          </optgroup>
+        </select>
+      </div>
+      <div>
+        <label for="c-mensaje" class="title-3">Cuéntame un poco más</label>
+        <textarea id="c-mensaje" name="mensaje" class="campo" rows="5" required aria-describedby="e-mensaje" placeholder="Tengo una tienda y quiero mostrar mis productos"></textarea>
+        <p id="e-mensaje" class="error caption-2" hidden>Escribe una o dos líneas sobre lo que necesitas.</p>
+      </div>
+      <button type="submit" class="boton boton-principal button-md">Preparar mensaje</button>
+      <div id="c-listo" class="listo" role="status" hidden>
+        <p class="title-3">Tu mensaje está listo</p>
+        <p id="c-texto" class="body-3 text-suave"></p>
+        <a id="c-abrir" class="boton boton-principal button-md" target="_blank" rel="noopener" hidden><Icon nombre="whatsapp" /> Abrir WhatsApp</a>
+        <p id="c-falta" class="caption-2" hidden>El envío todavía no está activo: falta agregar el número de WhatsApp de E-Rufo.</p>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .contacto { display: grid; gap: 40px; padding-block: 48px 96px; }
+  form { display: grid; gap: 24px; padding: 24px 16px; border-radius: 16px; background: var(--color-panel); }
+  form > div { display: grid; gap: 8px; }
+  form > .boton { justify-self: start; }
+  [hidden] { display: none !important; }
+  .error { color: var(--color-error); }
+  .listo { padding: 24px; border-radius: 12px; background: var(--color-base); gap: 16px !important; justify-items: start; }
+  #c-texto { white-space: pre-line; overflow-wrap: anywhere; }
+  #c-falta { color: var(--color-rufo-texto); }
+  @media (min-width: 1024px) { .contacto { grid-template-columns: 1fr 1.1fr; gap: 80px; } form { padding: 32px; } }
+</style>
+
+<script>
+  const f = document.getElementById('form-contacto') as HTMLFormElement;
+  const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const nombre = el<HTMLInputElement>('c-nombre'), tema = el<HTMLSelectElement>('c-tema'), mensaje = el<HTMLTextAreaElement>('c-mensaje');
+
+  // Los botones de cada curso llegan como /contacto#videos-con-ia
+  const elegirTema = () => {
+    const id = location.hash.slice(1).replace(/^contacto-/, '');
+    if ([...tema.options].some((o) => o.value === id)) tema.value = id;
+  };
+  elegirTema();
+  addEventListener('hashchange', elegirTema);
+
+  const revisar = (c: HTMLInputElement | HTMLTextAreaElement) => {
+    const mal = !c.value.trim();
+    c.setAttribute('aria-invalid', String(mal));
+    el('e-' + c.name).hidden = !mal;
+    return !mal;
+  };
+  f.addEventListener('input', (e) => {
+    el('c-listo').hidden = true;
+    const c = e.target as HTMLInputElement;
+    if (c.getAttribute('aria-invalid') === 'true') revisar(c);
+  });
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const malos = [nombre, mensaje].filter((c) => !revisar(c));
+    if (malos.length) return malos[0].focus();
+    const texto = `Hola, soy ${nombre.value.trim()}.\nMe interesa: ${tema.selectedOptions[0].text}.\n${mensaje.value.trim()}`;
+    const numero = (f.dataset.whatsapp || '').replace(/\D/g, '');
+    const abrir = el<HTMLAnchorElement>('c-abrir');
+    el('c-texto').textContent = texto;
+    abrir.hidden = !numero;
+    el('c-falta').hidden = !!numero;
+    if (numero) abrir.href = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+    el('c-listo').hidden = false;
+    el('c-listo').scrollIntoView({ block: 'nearest' });
+  });
+</script>

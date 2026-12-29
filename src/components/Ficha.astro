@@ -1,0 +1,29 @@
+---
+// Tarjeta visual para proyectos sin captura pública: muestra sus módulos, sin inventar pantallas.
+import Icon from './Icon.astro';
+interface Props { icono: string; titulo: string; funciones: string[]; grande?: boolean }
+const { icono, titulo, funciones, grande = false } = Astro.props;
+---
+<div class:list={['ficha', grande && 'grande']} aria-hidden="true">
+  <div class="barra"><span></span><span></span><span></span><span class="candado"><Icon nombre="lock" talla={14} /> Acceso privado</span></div>
+  <div class="centro">
+    <Icon nombre={icono} talla={grande ? 64 : 40} class="text-rufo-texto" />
+    <p class="nombre">{titulo}</p>
+  </div>
+  <ul>{funciones.slice(0, grande ? 6 : 4).map((f) => <li>{f}</li>)}</ul>
+</div>
+
+<style>
+  .ficha { display: grid; grid-template-rows: auto 1fr auto; gap: 16px; aspect-ratio: 16 / 10; padding: 16px; border-radius: 8px; background: var(--color-base); overflow: hidden; }
+  .grande { aspect-ratio: 16 / 9; padding: 24px; }
+  .barra { display: flex; align-items: center; gap: 6px; }
+  .barra > span:not(.candado) { width: 10px; height: 10px; border-radius: 9999px; background: var(--color-realce); }
+  .candado { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 0.75rem; line-height: 1rem; color: var(--color-suave); }
+  .centro { display: grid; justify-items: center; align-content: center; gap: 8px; text-align: center; }
+  .nombre { font-family: var(--font-mano); font-weight: 700; font-size: 1.875rem; line-height: 1; }
+  .grande .nombre { font-size: 3rem; }
+  ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  li { padding: 4px 10px; border-radius: 9999px; background: var(--color-alto); font-size: 0.75rem; line-height: 1rem; color: var(--color-suave); }
+  .grande li { font-size: 0.875rem; line-height: 1.25rem; }
+  @media (max-width: 480px) { .ficha { aspect-ratio: auto; min-height: 220px; } li:nth-child(n + 4) { display: none; } }
+</style>

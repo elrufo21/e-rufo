@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cierre from '../../components/Cierre.astro';
+import Ficha from '../../components/Ficha.astro';
+import Icon from '../../components/Icon.astro';
+import { BORRADOR } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getCollection('proyectos')).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+const nota = {
+  'en-linea': '',
+  privado: 'Es un sistema de uso interno con acceso por usuario, por eso no tiene una dirección pública para visitar.',
+  'por-publicar': 'Este sitio todavía no tiene su dirección pública.',
+}[d.estado];
+---
+<Base titulo={`${d.titulo}: ${d.tipo} | E-Rufo`} descripcion={d.resumen}>
+  <article class="ancho pt-8 pb-24">
+    <a href="/proyectos" class="enlace button-sm"><Icon nombre="arrow-left" talla={16} /> Todos los proyectos</a>
+    <p class="title-3 text-suave mt-6">{d.tipo}{d.donde && ` · ${d.donde}`}</p>
+    <h1 class="heading-1 mt-2">{d.titulo}</h1>
+    <p class="lead text-suave mt-4 max-w-[680px]">{d.resumen}</p>
+    {d.enlace
+      ? <a href={d.enlace} target="_blank" rel="noopener" class="boton boton-quieto button-md mt-6">{d.textoEnlace ?? 'Visitar el sitio'} <Icon nombre="arrow-up-right" /></a>
+      : <p class="nota body-3 mt-6"><Icon nombre="lock" talla={18} /> {nota}</p>}
+    {BORRADOR && d.pendiente && <p class="pendiente body-3 mt-4">Pendiente: {d.pendiente}</p>}
+    <div class="marco mt-12">
+      {d.portada
+        ? <Image src={d.portada} alt={d.portadaAlt ?? ''} class="captura" loading="eager" fetchpriority="high" widths={[480, 800, 1200, 1374]} sizes="(min-width: 1240px) 1176px, 100vw" />
+        : <Ficha icono={d.icono} titulo={d.titulo} funciones={d.funciones} grande />}
+    </div>
+    <div class="detalle">
+      <div class="prosa lead"><Content /></div>
+      <div>
+        <h2 class="heading-5 mb-6">Qué incluye</h2>
+        <ul>{d.funciones.map((f) => <li class="body-3"><Icon nombre="check" class="text-rufo-texto" />{f}</li>)}</ul>
+        {d.tecnologias && <><h2 class="heading-5 mt-10 mb-3">Tecnologías</h2><p class="body-3 text-suave">{d.tecnologias}</p></>}
+      </div>
+    </div>
+    {d.capturas.length > 0 && (
+      <div class="capturas">
+        {d.capturas.map((c) => (
+          <figure class="aparece">
+            <div class="marco"><Image src={c.src} alt={c.alt} class="captura" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 580px, 100vw" /></div>
+            <figcaption class="body-3 text-suave mt-4">{c.pie}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+  </article>
+  <Cierre titulo="¿Necesitas algo parecido?" />
+</Base>
+
+<style>
+  .nota { display: flex; gap: 8px; max-width: 680px; color: var(--color-suave); }
+  .nota :global(svg) { margin-top: 2px; }
+  .pendiente { color: var(--color-rufo-texto); max-width: 680px; }
+  .detalle { display: grid; gap: 48px; padding-block: 64px; }
+  ul { display: grid; gap: 12px; }
+  li { display: flex; gap: 12px; }
+  li :global(svg) { margin-top: 2px; }
+  .capturas { display: grid; gap: 40px; }
+  @media (min-width: 1024px) {
+    .detalle { grid-template-columns: 1.5fr 1fr; gap: 96px; }
+    .capturas { grid-template-columns: 1fr 1fr; gap: 24px; }
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+// El único momento guiado por scroll de la web: tu mensaje se vuelve propuesta y luego web.
+// Sin JavaScript, o si la persona prefiere menos movimiento, queda como una lista normal.
+import { PASOS } from '../site';
+---
+<section class="proceso" data-proceso aria-labelledby="t-pasos">
+  <div class="fijo">
+    <div class="ancho">
+      <h2 id="t-pasos" class="heading-2">Así trabajamos</h2>
+      <canvas aria-hidden="true"></canvas>
+      <ol>
+        {PASOS.map((p) => <li><h3 class="heading-5">{p.titulo}</h3><p class="lead text-suave">{p.texto}</p></li>)}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fijo { padding-block: 64px; }
+  .ancho { display: grid; gap: 32px; }
+  canvas { display: none; width: 100%; }
+  ol { display: grid; gap: 32px; counter-reset: paso; }
+  li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; align-content: start; counter-increment: paso; max-width: 600px; }
+  li::before { content: counter(paso); grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9999px; background: var(--color-rufo); color: var(--color-sobre-rufo); font-weight: 600; }
+
+  .vivo { height: 320vh; }
+  .vivo .fijo { position: sticky; top: 0; height: 100vh; height: 100svh; padding-block: 88px 24px; display: grid; align-items: center; }
+  .vivo canvas { display: block; height: clamp(140px, 40svh, 380px); }
+  .vivo .ancho { gap: 16px; }
+  .vivo ol { gap: 0; }
+  .vivo li { grid-area: 1 / 1; opacity: 0; transition: opacity 500ms var(--ease-rufo); }
+  .vivo li.activo { opacity: 1; }
+  /* Celular en horizontal: dibujo a un lado y texto al otro. */
+  @media (min-width: 560px) and (max-width: 1023px) and (max-height: 560px) {
+    .vivo .ancho { grid-template-columns: 1fr 1fr; gap: 12px 32px; }
+    .vivo canvas { grid-area: 1 / 2 / 3 / 3; height: calc(100svh - 120px); }
+  }
+  @media (min-width: 1024px) {
+    .fijo { padding-block: 96px; }
+    .vivo .ancho { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto auto; gap: 40px 80px; align-content: center; }
+    .vivo canvas { grid-area: 1 / 2 / 3 / 3; height: min(64svh, 560px); }
+    .vivo h2 { align-self: end; }
+    .vivo ol { gap: 32px; }
+    .vivo li { grid-area: auto; opacity: 0.6; }
+  }
+</style>
+
+<script>
+  import { N, ajustar, mensaje, pintar, propuesta, web } from '../lib/nube';
+
+  const raiz = document.querySelector<HTMLElement>('[data-proceso]');
+  if (raiz && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Si el contenido no entra en la pantalla (letra muy grande, ventana muy baja) queda como lista.
+    const fijo = raiz.querySelector<HTMLElement>('.fijo')!;
+    const medir = () => { raiz.classList.add('vivo'); if (fijo.scrollHeight > innerHeight + 2) raiz.classList.remove('vivo'); };
+    medir();
+    let ancho = innerWidth, alto = innerHeight;
+    addEventListener('resize', () => {
+      // La barra del navegador del celular cambia el alto al bajar: eso no cuenta.
+      if (innerWidth === ancho && Math.abs(innerHeight - alto) < 160) return;
+      ancho = innerWidth; alto = innerHeight; medir();
+    });
+    const lienzo = raiz.querySelector('canvas')!, c = lienzo.getContext('2d')!;
+    const pasos = raiz.querySelectorAll('li');
+    const formas = [mensaje, propuesta, web].map((f) => ajustar(f()));
+    const pts = new Float32Array(N * 4), azar = Float32Array.from({ length: N }, () => Math.random());
+    let w = 0, h = 0, p = -1, cuadro = 0;
+    const tope = (v: number) => Math.min(1, Math.max(0, v));
+
+    const pintarEn = (v: number) => {
+      const segundo = v > 0.5, a = formas[segundo ? 1 : 0], b = formas[segundo ? 2 : 1];
+      const m = tope((v - (segundo ? 0.58 : 0.2)) / 0.22);
+      for (let i = 0; i < N; i++) {
+        const q = i * 4, k = tope(m * 1.5 - azar[i] * 0.5), e = k * k * (3 - 2 * k), aire = Math.sin(k * Math.PI) * 0.4 * (azar[i] - 0.5);
+        for (let d = 0; d < 3; d++) pts[q + d] = a[q + d] + (b[q + d] - a[q + d]) * e;
+        pts[q + 1] += aire; pts[q + 2] += aire * 2;
+        pts[q + 3] = e > 0.5 ? b[q + 3] : a[q + 3];
+      }
+      pintar(c, pts, w, h, -0.38 + v * 0.55, 0.1);
+      const activo = v < 0.31 ? 0 : v < 0.69 ? 1 : 2;
+      pasos.forEach((li, i) => li.classList.toggle('activo', i === activo));
+    };
+    const paso = () => {
+      if (!raiz.classList.contains('vivo')) { cuadro = requestAnimationFrame(paso); return; }
+      const r = raiz.getBoundingClientRect(), meta = tope(-r.top / Math.max(1, r.height - innerHeight));
+      const nuevo = p < 0 ? meta : p + (meta - p) * 0.16;
+      if (Math.abs(nuevo - p) > 0.0004) { p = nuevo; pintarEn(p); }
+      cuadro = requestAnimationFrame(paso);
+    };
+    const tamano = new ResizeObserver(() => {
+      const d = Math.min(2, devicePixelRatio || 1);
+      w = lienzo.clientWidth; h = lienzo.clientHeight; lienzo.width = w * d; lienzo.height = h * d; c.setTransform(d, 0, 0, d, 0, 0);
+      pintarEn(Math.max(0, p));
+    });
+    tamano.observe(lienzo);
+    document.addEventListener('tema', () => pintarEn(Math.max(0, p)));
+    document.fonts?.ready.then(medir);
+    const cerca = new IntersectionObserver(([e]) => { cancelAnimationFrame(cuadro); if (e.isIntersecting) cuadro = requestAnimationFrame(paso); });
+    cerca.observe(raiz);
+  }
+</script>

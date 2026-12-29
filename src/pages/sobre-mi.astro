@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import Trazo from '../components/Trazo.astro';
+import Cierre from '../components/Cierre.astro';
+import Icon from '../components/Icon.astro';
+import { BORRADOR, SITE } from '../site';
+import { DATOS, ESPERAR, PERSONA, TECNOLOGIAS, TRAYECTORIA } from '../sobre';
+import { getCollection } from 'astro:content';
+const nombres = Object.fromEntries((await getCollection('proyectos')).map((p) => [p.id, p.data.titulo]));
+const visibles = <T extends { pendiente?: boolean }>(l: T[]) => l.filter((x) => BORRADOR || !x.pendiente);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: PERSONA.nombre,
+    alternateName: SITE.nombre,
+    jobTitle: PERSONA.puesto,
+    url: `${SITE.url}/sobre-mi`,
+    alumniOf: { '@type': 'EducationalOrganization', name: 'SENATI' },
+    knowsAbout: TECNOLOGIAS.flatMap((t) => t.items),
+  },
+};
+---
+<Base titulo="Sobre mí | Rubén Vásquez, E-Rufo" descripcion="Rubén Vásquez Porras, creador de E-Rufo: programador fullstack desde 2022 e instructor de programación. ERPs, sistemas de punto de venta, facturación con SUNAT y páginas web." schema={schema}>
+  <section class="ancho intro">
+    <div>
+      <p class="title-3 text-suave">{PERSONA.nombre} · {PERSONA.puesto}</p>
+      <h1 class="heading-1 mt-4">Hola, soy <Trazo>Rubén</Trazo></h1>
+      <div class="prosa lead mt-8 max-w-[600px]">
+        <p>Programo profesionalmente desde 2022. Construyo ERPs, sistemas de punto de venta y plataformas web para negocios que necesitan vender, facturar y organizarse sin perder tiempo.</p>
+        <p>Hoy lidero el área de desarrollo en SGO-Peru, donde hacemos sistemas para agencias de viaje, ferreterías y restaurantes, con boletas y facturas electrónicas conectadas a SUNAT.</p>
+        <p>También enseño. Desde 2023 he dado clases de programación, videojuegos y robótica a alumnos de toda Latinoamérica. Esa experiencia es la base de mis cursos para crear con IA.</p>
+      </div>
+      <div class="acciones mt-8">
+        <a href="/contacto" class="boton boton-principal button-md">Cuéntame tu proyecto <Icon nombre="arrow-right" /></a>
+        <a href={PERSONA.cv} class="boton boton-quieto button-md" download>Descargar mi CV</a>
+      </div>
+      {BORRADOR && <p class="pendiente body-3 mt-6">Pendiente: una anécdota tuya. Por ejemplo, de dónde viene el nombre E-Rufo.</p>}
+    </div>
+    <Foto />
+  </section>
+
+  <section class="datos seccion" aria-labelledby="t-datos">
+    <div class="ancho">
+      <h2 id="t-datos" class="heading-2">En pocas palabras</h2>
+      <dl>
+        {visibles(DATOS).map((d) => <div><dt class="title-4 text-suave">{d.etiqueta}</dt><dd class:list={['title-1', d.pendiente && 'falta']}>{d.pendiente && 'Pendiente: '}{d.valor}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="ancho seccion" aria-labelledby="t-trayectoria">
+    <h2 id="t-trayectoria" class="heading-2 mb-12">Mi trayectoria</h2>
+    <ol class="camino">
+      {visibles(TRAYECTORIA).map((h) => (
+        <li class:list={[h.pendiente && 'falta']}>
+          <p class="title-3 cuando">{h.cuando}</p>
+          <div>
+            <h3 class="heading-5">{h.titulo}</h3>
+            {h.lugar && <p class="title-3 mt-1">{h.lugar}</p>}
+            <p class="lead text-suave mt-2">{h.texto}</p>
+            {h.logros && <ul class="logros">{h.logros.map((l) => <li class="body-3"><Icon nombre="check" talla={18} class="text-rufo-texto" />{l}</li>)}</ul>}
+            {h.tecnologias && <p class="caption-2 text-suave mt-3">Tecnologías: {h.tecnologias}</p>}
+            {h.proyectos && <p class="body-3 mt-2 hechos">Proyectos: {h.proyectos.map((id, i) => <>{i > 0 && ', '}<a class="enlace" href={`/proyectos/${id}`}>{nombres[id]}</a></>)}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="tecnologias seccion" aria-labelledby="t-tec">
+    <div class="ancho">
+      <h2 id="t-tec" class="heading-2 mb-10">Con qué trabajo</h2>
+      <div class="grupos">
+        {TECNOLOGIAS.map((t) => (
+          <div>
+            <h3 class="title-4 text-suave">{t.grupo}</h3>
+            <ul>{t.items.map((i) => <li class="title-4">{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="ancho seccion" aria-labelledby="t-esperar">
+    <h2 id="t-esperar" class="heading-2 mb-10">Qué puedes <Trazo tipo="linea">esperar de mí</Trazo></h2>
+    <div class="esperar">
+      {ESPERAR.map((e) => <div><h3 class="heading-5">{e.titulo}</h3><p class="lead text-suave mt-2">{e.texto}</p></div>)}
+    </div>
+  </section>
+  <Cierre titulo="¿Conversamos?" texto="Cuéntame qué quieres construir o qué te gustaría aprender. Leo tu mensaje y te respondo yo." />
+</Base>
+
+<style>
+  .intro { display: grid; gap: 48px; padding-block: 48px 80px; align-items: center; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pendiente, .falta, .falta p, .falta h3 { color: var(--color-rufo-texto); }
+  .datos, .tecnologias { background: var(--color-panel); }
+  .datos .ancho { display: grid; gap: 40px; }
+  dl { display: grid; gap: 32px; }
+  dl > div { display: grid; gap: 4px; align-content: start; }
+  .camino { display: grid; gap: 48px; }
+  .camino > li { display: grid; gap: 8px; max-width: 880px; }
+  .cuando { color: var(--color-rufo-texto); }
+  .logros { display: grid; gap: 8px; margin-top: 16px; }
+  .logros li { display: flex; gap: 8px; }
+  .logros :global(svg) { margin-top: 1px; }
+  .hechos .enlace { min-height: 0; padding-block: 10px; }
+  .grupos { display: grid; gap: 32px; }
+  .grupos ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .grupos li { padding: 8px 12px; border-radius: 8px; background: var(--color-base); }
+  .esperar { display: grid; gap: 40px; }
+  @media (min-width: 768px) {
+    dl { grid-template-columns: 1fr 1fr; gap: 40px 48px; }
+    .camino > li { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
+    .cuando { padding-top: 4px; }
+    .grupos { grid-template-columns: 1fr 1fr; gap: 40px 48px; }
+    .esperar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+  }
+  @media (min-width: 1024px) {
+    .intro { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 80px; }
+    .datos .ancho { grid-template-columns: 1fr 2fr; gap: 80px; }
+  }
+</style>
