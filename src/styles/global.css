@@ -67,7 +67,7 @@
 }
 
 @layer base {
-  html { color-scheme: dark; -webkit-text-size-adjust: 100%; background: var(--color-base); scroll-padding-top: 96px; }
+  html { color-scheme: dark; -webkit-text-size-adjust: 100%; background: var(--color-base); scroll-padding-top: 88px; }
   body { margin: 0; background: var(--color-base); color: var(--color-tinta); font-family: var(--font-sans); font-synthesis: none; overflow-x: clip; -webkit-font-smoothing: antialiased; }
   html[data-tema='claro'] { color-scheme: light; }
   /* Monitores grandes: todo crece un poco para no verse perdido. */
@@ -159,4 +159,4 @@
 [data-tema='neon'] .boton-principal:hover { box-shadow: 0 0 0 1px #ff5ca3, 0 0 36px rgb(255 46 136 / 0.7); }
 [data-tema='neon'] .marco { box-shadow: 0 0 0 1px rgb(25 240 255 / 0.25), 0 0 32px rgb(25 240 255 / 0.1); }
 [data-tema='neon'] .enlace { text-decoration-color: #19f0ff; }
-[data-tema='neon'] .cabecera nav { box-shadow: 0 0 0 1px rgb(25 240 255 / 0.18); }
+[data-tema='neon'] .cabecera.fija { box-shadow: 0 1px 0 rgb(25 240 255 / 0.25); }

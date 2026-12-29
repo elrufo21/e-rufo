@@ -39,13 +39,13 @@ const fondo = oscuro === 'neon' ? '#07060f' : '#131209';
     <meta property="og:image" content={new URL('/og.png', SITE.url).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline define:vars={{ oscuro, fondo }}>
-      // Antes de pintar: usa el tema que la persona eligió. La primera vez, el oscuro de la marca.
+      // Antes de pintar: cada visita empieza en oscuro; el tema elegido solo dura mientras la pestaña siga abierta.
       (() => {
         const r = document.documentElement;
         r.classList.add('js');
         r.dataset.oscuro = oscuro;
         let t = oscuro;
-        try { t = localStorage.getItem('tema') || t; } catch {}
+        try { t = sessionStorage.getItem('tema') || t; } catch {}
         r.dataset.tema = t = t === 'claro' ? 'claro' : oscuro;
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'claro' ? '#ffffff' : fondo);
       })();
@@ -55,18 +55,20 @@ const fondo = oscuro === 'neon' ? '#07060f' : '#131209';
   <body>
     <a class="saltar button-sm" href="#contenido">Saltar al contenido</a>
 
-    <header class="cabecera">
-      <nav aria-label="Principal">
+    <header class="cabecera" data-cabecera>
+      <nav aria-label="Principal" class="ancho barra">
         <a href="/" class="marca" aria-current={ruta === '/' ? 'page' : undefined}>
-          <Logo alto={22} />
+          <Logo alto={24} />
           <span>{SITE.nombre}</span>
         </a>
         <div class="enlaces title-4">
           {NAV.map((n) => <a href={n.href} aria-current={actual(n.href)}>{n.texto}</a>)}
         </div>
-        <a href="/contacto" class="boton boton-principal button-sm contacto" aria-current={actual('/contacto')}>Escríbeme</a>
-        <button type="button" class="tema" aria-label="Cambiar a tema claro"><Icon nombre="sol" class="i-sol" /><Icon nombre="luna" class="i-luna" /></button>
-        <button type="button" class="menu" aria-expanded="false" aria-controls="panel" aria-label="Abrir menú"><span></span><span></span></button>
+        <div class="acciones">
+          <button type="button" class="tema" aria-label="Cambiar a tema claro"><Icon nombre="sol" class="i-sol" /><Icon nombre="luna" class="i-luna" /></button>
+          <a href="/contacto" class="boton boton-principal button-sm contacto" aria-current={actual('/contacto')}>Escríbeme</a>
+          <button type="button" class="menu" aria-expanded="false" aria-controls="panel" aria-label="Abrir menú"><span></span><span></span></button>
+        </div>
       </nav>
     </header>
     <div id="panel" class="panel" inert>
@@ -126,19 +128,24 @@ const fondo = oscuro === 'neon' ? '#07060f' : '#131209';
     <script>
       const menu = document.querySelector<HTMLButtonElement>('.menu')!;
       const panel = document.getElementById('panel')!;
+      const cabecera = document.querySelector<HTMLElement>('[data-cabecera]')!;
+      const fijar = () => cabecera.classList.toggle('fija', scrollY > 8 || panel.classList.contains('abierto'));
+      fijar();
+      addEventListener('scroll', () => requestAnimationFrame(fijar), { passive: true });
       const poner = (abierto: boolean) => {
         menu.setAttribute('aria-expanded', String(abierto));
         menu.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
         panel.classList.toggle('abierto', abierto);
         panel.inert = !abierto;
         document.documentElement.style.overflow = abierto ? 'hidden' : '';
+        fijar();
       };
       menu.addEventListener('click', () => poner(menu.getAttribute('aria-expanded') !== 'true'));
       panel.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) poner(false); });
       addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && panel.classList.contains('abierto')) { poner(false); menu.focus(); }
       });
-      matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches) poner(false); });
+      matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches) poner(false); });
 
       const boton = document.querySelector<HTMLButtonElement>('.tema')!;
       const raiz = document.documentElement;
@@ -148,7 +155,7 @@ const fondo = oscuro === 'neon' ? '#07060f' : '#131209';
         const oscuro = document.documentElement.dataset.oscuro || 'oscuro';
         const t = raiz.dataset.tema === 'claro' ? oscuro : 'claro';
         raiz.dataset.tema = t;
-        try { localStorage.setItem('tema', t); } catch {}
+        try { sessionStorage.setItem('tema', t); } catch {}
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'claro' ? '#ffffff' : (oscuro === 'neon' ? '#07060f' : '#131209'));
         nombrar();
         document.dispatchEvent(new Event('tema'));
@@ -170,24 +177,28 @@ const fondo = oscuro === 'neon' ? '#07060f' : '#131209';
 <style>
   .saltar { position: fixed; top: 8px; left: 8px; z-index: 60; padding: 12px 16px; border-radius: 8px; background: var(--color-tinta); color: var(--color-base); transform: translateY(-80px); }
   .saltar:focus { transform: none; }
-  main { outline: none; padding-top: 96px; min-height: 70vh; }
+  main { outline: none; padding-top: 104px; min-height: 70vh; }
 
-  .cabecera { position: fixed; inset: 12px 0 auto; z-index: 50; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); pointer-events: none; }
-  .cabecera nav { pointer-events: auto; display: flex; align-items: center; gap: 8px; width: fit-content; margin-inline: auto; padding: 8px; border-radius: 16px; background: var(--color-vidrio); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-  .marca { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 8px 16px; font-weight: 600; white-space: nowrap; }
+  .cabecera { position: fixed; inset: 0 0 auto; z-index: 50; border-bottom: 1px solid transparent; transition: background-color 300ms var(--ease-rufo), border-color 300ms var(--ease-rufo); }
+  .cabecera.fija { background: var(--color-vidrio); border-bottom-color: var(--color-linea); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+  .marca { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; white-space: nowrap; }
   .enlaces { display: none; }
-  .enlaces a { display: flex; align-items: center; min-height: 44px; padding-inline: 12px; border-radius: 8px; color: var(--color-suave); transition: color 300ms var(--ease-rufo), background-color 300ms var(--ease-rufo); }
+  .enlaces a { position: relative; display: flex; align-items: center; min-height: 44px; padding-inline: 14px; color: var(--color-suave); transition: color 300ms var(--ease-rufo); }
+  .enlaces a::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 2px; margin-left: -8px; border-radius: 2px; background: var(--color-rufo); transform: scaleX(0); transition: transform 500ms var(--ease-rufo); }
   .enlaces a:hover { color: var(--color-tinta); }
-  .enlaces a[aria-current] { color: var(--color-tinta); background: var(--color-realce); }
+  .enlaces a[aria-current] { color: var(--color-tinta); }
+  .enlaces a[aria-current]::after { transform: none; }
+  .acciones { display: flex; align-items: center; gap: 8px; }
   .contacto { white-space: nowrap; }
-  .tema { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--color-tinta); cursor: pointer; transition: background-color 300ms var(--ease-rufo); }
+  .tema { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--color-linea); border-radius: 8px; background: transparent; color: var(--color-tinta); cursor: pointer; transition: background-color 300ms var(--ease-rufo); }
   .tema:hover { background: var(--color-realce); }
   .tema:active { transform: scale(0.98); }
   .tema :global(.i-luna), :global([data-tema='claro']) .tema :global(.i-sol) { display: none; }
   :global([data-tema='claro']) .tema :global(.i-luna) { display: block; }
 
-  .menu { position: relative; flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; background: var(--color-alto); cursor: pointer; }
-  .menu span { position: absolute; left: 12px; top: 21px; width: 20px; height: 2px; background: var(--color-tinta); transition: transform 500ms var(--ease-rufo); }
+  .menu { position: relative; flex: none; width: 44px; height: 44px; border: 1px solid var(--color-linea); border-radius: 8px; background: transparent; cursor: pointer; }
+  .menu span { position: absolute; left: 11px; top: 20px; width: 20px; height: 2px; background: var(--color-tinta); transition: transform 500ms var(--ease-rufo); }
   .menu span:first-child { transform: translateY(-4px); }
   .menu span:last-child { transform: translateY(4px); }
   .menu[aria-expanded='true'] span:first-child { transform: rotate(45deg); }
@@ -197,15 +208,16 @@ const fondo = oscuro === 'neon' ? '#07060f' : '#131209';
   .panel a { width: fit-content; opacity: 0; transform: translateY(24px); }
   .panel a[aria-current] { color: var(--color-rufo-texto); }
   .panel.abierto a { opacity: 1; transform: none; transition: opacity 500ms var(--ease-rufo), transform 500ms var(--ease-rufo); transition-delay: calc(var(--i) * 60ms); }
-  @media (max-width: 420px) {
-    .cabecera nav { gap: 4px; }
-    .marca { padding-inline: 4px 8px; }
-    .contacto { padding-inline: 12px; }
+  @media (max-width: 380px) {
+    .acciones { gap: 4px; }
+    .contacto { padding-inline: 10px; }
+    .marca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
-  @media (max-width: 351px) { .marca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .marca { min-width: 44px; justify-content: center; padding: 0; } }
   /* Celular en horizontal: el menú se acomoda en dos columnas. */
   @media (max-height: 520px) { .panel { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 16px 32px; padding-top: 88px; } }
-  @media (min-width: 768px) {
+  @media (min-width: 900px) {
+    .barra { display: grid; grid-template-columns: 1fr auto 1fr; }
+    .acciones { justify-self: end; }
     .enlaces { display: flex; gap: 4px; }
     .menu, .panel { display: none; }
   }

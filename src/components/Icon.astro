@@ -24,12 +24,13 @@ import i_diamond from '@phosphor-icons/core/assets/regular/diamond.svg?raw';
 import i_lock from '@phosphor-icons/core/assets/regular/lock-simple.svg?raw';
 import i_cash_register from '@phosphor-icons/core/assets/regular/cash-register.svg?raw';
 import i_puzzle from '@phosphor-icons/core/assets/regular/puzzle-piece.svg?raw';
+import i_bed from '@phosphor-icons/core/assets/regular/bed.svg?raw';
 import squares from '@phosphor-icons/core/assets/regular/squares-four.svg?raw';
 
 const iconos: Record<string, string> = {
   'arrow-right': arrow, 'arrow-up-right': out, 'arrow-left': back, 'arrow-up': up, plus, check, pause, play, whatsapp,
   'fork-knife': i_fork_knife, 'fingerprint': i_fingerprint, 'storefront': i_storefront, 'buildings': i_buildings, 'diamond': i_diamond, 'lock': i_lock, 'cash-register': i_cash_register, 'puzzle': i_puzzle, 
-  sol, luna, browser, 'film-strip': film, 'game-controller': game, cube, 'graduation-cap': cap, 'squares-four': squares,
+  bed: i_bed, sol, luna, browser, 'film-strip': film, 'game-controller': game, cube, 'graduation-cap': cap, 'squares-four': squares,
 };
 interface Props { nombre: string; talla?: number; class?: string }
 const { nombre, talla = 20, class: clase = '' } = Astro.props;

@@ -14,6 +14,18 @@ import { getCollection } from 'astro:content';
 const todos = await getCollection('proyectos');
 const nombres = Object.fromEntries(todos.map((p) => [p.id, p.data.titulo]));
 const experiencia = TRAYECTORIA.filter((h) => !h.pendiente && h.lugar && !h.titulo.startsWith('Ingeniería'));
+const desarrollo = experiencia.filter((h) => !h.titulo.startsWith('Instructor'));
+const ensenanza = experiencia.filter((h) => h.titulo.startsWith('Instructor'));
+const grupos = [
+  { titulo: 'Desarrollo', icono: 'squares-four', items: desarrollo, extra: null },
+  { titulo: 'Enseñanza', icono: 'graduation-cap', items: ensenanza, extra: { href: '/cursos', titulo: 'Ahora: cursos para crear con IA', texto: 'Videos, páginas web, videojuegos y Blender, explicados para quien parte de cero.', boton: 'Ver los cursos' } },
+];
+const cifras = [
+  { valor: '2022', texto: 'Programando desde' },
+  { valor: '2023', texto: 'Enseñando desde' },
+  { valor: String(todos.length), texto: 'Proyectos en este portafolio' },
+  { valor: String(desarrollo.length), texto: 'Empresas donde he desarrollado' },
+];
 
 const lema = 'De tu primer mensaje a una dirección web que tus clientes abren desde el celular.';
 const schema = {
@@ -37,30 +49,40 @@ const schema = {
   </section>
 
   <section class="ancho seccion" aria-labelledby="t-proyectos">
-    <h2 id="t-proyectos" class="heading-2 mb-12">Proyectos que ya funcionan</h2>
+    <div class="cabeza">
+      <h2 id="t-proyectos" class="heading-2">Proyectos que ya funcionan</h2>
+      <a href="/proyectos" class="boton boton-quieto button-md">Ver los {todos.length} proyectos <Icon nombre="arrow-right" /></a>
+    </div>
     <Proyectos />
-    <a href="/proyectos" class="boton boton-quieto button-md mt-16">Ver los {todos.length} proyectos, también los sistemas privados <Icon nombre="arrow-right" /></a>
   </section>
 
   <section class="ancho seccion" aria-labelledby="t-exp">
-    <div class="cab-exp">
+    <div class="cabeza">
       <h2 id="t-exp" class="heading-2">Mi experiencia</h2>
-      <a href="/sobre-mi" class="enlace button-md">Ver mi trayectoria completa <Icon nombre="arrow-right" /></a>
+      <a href="/sobre-mi" class="boton boton-quieto button-md">Ver mi trayectoria completa <Icon nombre="arrow-right" /></a>
     </div>
-    <ol class="experiencia">
-      {experiencia.map((h) => (
-        <li>
-          <p class="title-4 text-suave">{h.cuando}</p>
-          <div>
-            <h3 class="title-1">{h.titulo}</h3>
-            <p class="body-3 text-suave">{h.lugar}</p>
-          </div>
-          {h.proyectos
-            ? <p class="body-6 hechos">{h.proyectos.map((id, i) => <>{i > 0 && ' · '}<a href={`/proyectos/${id}`}>{nombres[id]}</a></>)}</p>
-            : <p class="body-6 text-suave">{h.logros?.[0] ?? h.texto.split('.')[0]}</p>}
-        </li>
+    <dl class="cifras">
+      {cifras.map((c) => <div><dt class="body-6 text-suave">{c.texto}</dt><dd class="cifra">{c.valor}</dd></div>)}
+    </dl>
+    <div class="lineas">
+      {grupos.map((g) => (
+        <div class="grupo">
+          <h3 class="title-1"><Icon nombre={g.icono} talla={24} class="text-rufo-texto" />{g.titulo}</h3>
+          <ol>
+            {g.items.map((h) => (
+              <li class:list={[h.cuando.includes('hoy') && 'actual']}>
+                <p class="caption-2 text-suave">{h.cuando}{h.cuando.includes('hoy') && <span class="badge">Actual</span>}</p>
+                <p class="title-3 mt-1">{h.titulo}</p>
+                <p class="body-6 text-suave">{h.lugar}</p>
+                <p class="body-6 mt-2">{h.logros?.[0] ?? h.texto.split('. ')[0].replace(/\.$/, '') + '.'}</p>
+                {h.proyectos && <p class="chips">{h.proyectos.map((id) => <a href={`/proyectos/${id}`} class="caption-2">{nombres[id]}</a>)}</p>}
+              </li>
+            ))}
+          </ol>
+          {g.extra && <a href={g.extra.href} class="extra"><span class="title-3">{g.extra.titulo}</span><span class="body-6 text-suave">{g.extra.texto}</span><span class="enlace button-sm">{g.extra.boton} <Icon nombre="arrow-right" talla={16} /></span></a>}
+        </div>
       ))}
-    </ol>
+    </div>
   </section>
 
   <section class="servicios seccion" aria-labelledby="t-servicios">
@@ -123,11 +145,29 @@ const schema = {
   .prueba a { color: var(--color-tinta); display: inline-block; padding-block: 12px; text-decoration: underline; text-decoration-color: var(--color-rufo); text-underline-offset: 4px; }
   @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; min-height: min(47.5rem, calc(100svh - 96px)); } }
 
-  .cab-exp { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 40px; }
-  .experiencia li { display: grid; gap: 4px 32px; padding-block: 20px; border-top: 1px solid var(--color-linea); }
-  .experiencia li:last-child { border-bottom: 1px solid var(--color-linea); }
-  .hechos a { display: inline-block; padding-block: 12px; color: var(--color-tinta); text-decoration: underline; text-decoration-color: var(--color-rufo-texto); text-underline-offset: 4px; }
-  @media (min-width: 900px) { .experiencia li { grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; } }
+  .cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 24px; margin-bottom: 40px; }
+  .cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .cifras > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding: 20px 24px; border-radius: 16px; background: var(--color-panel); }
+  .cifra { font-family: var(--font-mano); font-weight: 700; font-size: 3rem; line-height: 1; color: var(--color-rufo-texto); }
+  .lineas { display: grid; gap: 16px; }
+  .grupo { padding: 24px; border-radius: 16px; background: var(--color-panel); }
+  .grupo h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .grupo ol { display: grid; gap: 28px; }
+  .grupo li { position: relative; padding-left: 28px; }
+  .grupo li::before { content: ''; position: absolute; left: 4px; top: 6px; width: 10px; height: 10px; border-radius: 9999px; background: var(--color-borde); }
+  .grupo li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 22px; bottom: -22px; width: 2px; background: var(--color-linea); }
+  .grupo li.actual::before { background: var(--color-rufo); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-rufo) 25%, transparent); }
+  .badge { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 9999px; background: var(--color-rufo); color: var(--color-sobre-rufo); font-weight: 600; font-size: 0.75rem; line-height: 1.25rem; }
+  .grupo { display: flex; flex-direction: column; }
+  .extra { display: grid; gap: 4px; justify-items: start; margin-top: auto; padding: 20px; border-radius: 12px; background: var(--color-base); transition: background-color 300ms var(--ease-rufo); }
+  .grupo ol { margin-bottom: 32px; }
+  .extra:hover { background: var(--color-alto); }
+  .extra .enlace { min-height: 32px; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chips a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 9999px; background: var(--color-alto); color: var(--color-tinta); transition: background-color 300ms var(--ease-rufo); }
+  .chips a:hover { background: var(--color-realce); }
+  @media (min-width: 768px) { .cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .lineas { grid-template-columns: 1.3fr 1fr; } .grupo { padding: 32px; } }
 
   .servicios { background: var(--color-panel); }
   .servicios .ancho { display: grid; gap: 40px; }
